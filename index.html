@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bean &amp; Bolt — Order Intake</title>
+<meta name="claude:search" content="An order intake tool for a coffee roaster. It shows the coffee catalog as a table, a form for a customer name and an order message, and a list of sample customer messages that can be clicked to fill the form. Plain, warm brown and cream styling.">
+<style>
+  :root {
+    --bg: #faf7f2;
+    --card: #ffffff;
+    --ink: #2b211a;
+    --muted: #7a6a5c;
+    --line: #e6ddd2;
+    --accent: #6b3f1f;
+    --accent-ink: #ffffff;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.5;
+  }
+  header { padding: 24px 24px 8px; max-width: 900px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 1.6rem; }
+  header p { margin: 4px 0 0; color: var(--muted); }
+  main { max-width: 900px; margin: 0 auto; padding: 0 24px 48px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 20px;
+    margin-top: 20px;
+  }
+  h2 { margin: 0 0 12px; font-size: 1.15rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.03em; }
+  td.sku { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem; }
+  td.num, th.num { text-align: right; }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  input[type="text"], textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    font: inherit;
+    background: #fffdfa;
+  }
+  textarea { min-height: 180px; resize: vertical; }
+  input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button[type="submit"] {
+    margin-top: 14px;
+    padding: 10px 22px;
+    background: var(--accent);
+    color: var(--accent-ink);
+    border: 0;
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  button[type="submit"]:hover { filter: brightness(1.1); }
+  #result {
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: #f3ebe0;
+    border: 1px solid var(--line);
+  }
+  #result[hidden] { display: none; }
+  .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
+  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.samples button {
+    width: 100%;
+    text-align: left;
+    background: #fffdfa;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+  }
+  ul.samples button:hover, ul.samples button:focus-visible { border-color: var(--accent); }
+  .meta { color: var(--muted); font-size: 0.85rem; }
+  .msg { display: block; margin-top: 4px; }
+  .error { color: #a12a1a; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Bean &amp; Bolt — Order Intake</h1>
+  <p>Proof of concept</p>
+</header>
+
+<main>
+  <section aria-labelledby="catalog-h">
+    <h2 id="catalog-h">Catalog</h2>
+    <table>
+      <thead>
+        <tr><th>SKU</th><th>Name</th><th>Roast</th><th>Bag size</th><th class="num">Price</th></tr>
+      </thead>
+      <tbody id="catalog-body">
+        <tr><td colspan="5">Loading catalog…</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="order-h">
+    <h2 id="order-h">New order</h2>
+    <form id="order-form">
+      <label for="customer">Customer name</label>
+      <input type="text" id="customer" name="customer" autocomplete="off">
+
+      <label for="message">Order message</label>
+      <textarea id="message" name="message" placeholder="Paste the customer's message here…"></textarea>
+
+      <button type="submit">Submit</button>
+      <div id="result" role="status" hidden></div>
+    </form>
+  </section>
+
+  <section aria-labelledby="samples-h">
+    <h2 id="samples-h">Sample messages</h2>
+    <p class="hint">Click a message to copy it into the order message box.</p>
+    <ul class="samples" id="samples">
+      <li>Loading samples…</li>
+    </ul>
+  </section>
+</main>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+
+  function cell(text, className) {
+    const td = document.createElement('td');
+    td.textContent = text;
+    if (className) td.className = className;
+    return td;
+  }
+
+  async function loadJSON(url) {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(url + ': HTTP ' + res.status);
+    return res.json();
+  }
+
+  async function loadCatalog() {
+    const body = $('catalog-body');
+    try {
+      const items = await loadJSON('catalog.json');
+      body.innerHTML = '';
+      for (const item of items) {
+        const tr = document.createElement('tr');
+        tr.append(
+          cell(item.sku, 'sku'),
+          cell(item.name),
+          cell(item.roast),
+          cell(item.bag),
+          cell(String(item.price), 'num')
+        );
+        body.append(tr);
+      }
+    } catch (err) {
+      body.innerHTML = '';
+      const tr = document.createElement('tr');
+      tr.append(cell('Could not load catalog (' + err.message + ').', 'error'));
+      tr.firstChild.colSpan = 5;
+      body.append(tr);
+    }
+  }
+
+  async function loadSamples() {
+    const list = $('samples');
+    try {
+      const samples = await loadJSON('sample-orders.json');
+      list.innerHTML = '';
+      for (const s of samples) {
+        const li = document.createElement('li');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        const meta = document.createElement('span');
+        meta.className = 'meta';
+        meta.textContent = [s.id, s.customer, s.channel, (s.received_at || '').replace('T', ' ')]
+          .filter(Boolean).join(' · ');
+
+        const msg = document.createElement('span');
+        msg.className = 'msg';
+        msg.textContent = s.message;
+
+        btn.append(meta, msg);
+        btn.addEventListener('click', () => {
+          const box = $('message');
+          box.value = s.message;
+          box.focus();
+          box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        });
+        li.append(btn);
+        list.append(li);
+      }
+    } catch (err) {
+      list.innerHTML = '';
+      const li = document.createElement('li');
+      li.className = 'error';
+      li.textContent = 'Could not load sample messages (' + err.message + ').';
+      list.append(li);
+    }
+  }
+
+  $('order-form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const result = $('result');
+    result.textContent = 'Order processing is connected in Session 2.';
+    result.hidden = false;
+  });
+
+  loadCatalog();
+  loadSamples();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
