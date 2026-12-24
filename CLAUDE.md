@@ -1,7 +1,7 @@
 # Bean & Bolt order intake POC
 
 ## Customer
-<Who Bean & Bolt is and who uses this tool, in two sentences.>
+Bean & Bolt Roasters is a specialty coffee roaster that sells beans wholesale to about 40 cafés, bakeries and offices. The user is Dana, who runs operations and today re-types about 35 free-text orders a day into the orders spreadsheet.
 
 ## What this app does
 <One sentence: what goes in, what comes out.>
