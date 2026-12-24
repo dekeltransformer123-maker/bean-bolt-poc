@@ -31,7 +31,16 @@ Why this is correct: The products, bag sizes and quantities are clear, but there
 The app must ask for another day, not choose one, so the delivery date stays empty until the customer replies.
 
 ## Case 3: out of catalog
-Sample ID:
+Sample ID: S3
 Expected order:
-Question to the customer:
-Why this is correct:
+{ "customer": "Nook Bakery", "delivery_date": "2026-12-07",
+  "items": [],
+  "needs_clarification": true,
+  "questions": [ "We don't carry Kenyan. Would you like one of our other coffees instead?",
+    "Would you like the 1 kg or the 250 g bag of House Espresso blend?" ],
+  "notes": "No delivery day given; used the earliest allowed day." }
+Question to the customer: "We don't carry Kenyan. Would you like one of our other coffees instead?"
+and "Would you like the 1 kg or the 250 g bag of House Espresso blend?"
+Why this is correct: Kenyan is not in the catalog, and the app must not substitute another coffee.
+House Espresso comes in two bag sizes and the message does not say which, so the app must ask, not guess.
+Received Sunday before 14:00 with no delivery day, so the earliest allowed day is Monday.
