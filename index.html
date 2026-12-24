@@ -88,6 +88,15 @@
   .meta { color: var(--muted); font-size: 0.85rem; }
   .msg { display: block; margin-top: 4px; }
   .error { color: #a12a1a; }
+  @media (max-width: 600px) {
+    header { padding: 20px 14px 4px; }
+    main { padding: 0 14px 32px; }
+    section { padding: 14px; }
+    table { font-size: 0.82rem; }
+    th { font-size: 0.7rem; letter-spacing: 0; }
+    th, td { padding: 8px 4px; }
+    td.sku { font-size: 0.72rem; }
+  }
 </style>
 </head>
 <body>
@@ -125,7 +134,7 @@
 
   <section aria-labelledby="samples-h">
     <h2 id="samples-h">Sample messages</h2>
-    <p class="hint">Click a message to copy it into the order message box.</p>
+    <p class="hint">Click a message to fill in the customer name and order message.</p>
     <ul class="samples" id="samples">
       <li>Loading samples…</li>
     </ul>
@@ -196,6 +205,7 @@
         btn.addEventListener('click', () => {
           const box = $('message');
           box.value = s.message;
+          $('customer').value = s.customer || '';
           box.focus();
           box.scrollIntoView({ behavior: 'smooth', block: 'center' });
         });
