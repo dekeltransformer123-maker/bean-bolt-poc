@@ -21,10 +21,14 @@ Why this is correct: 6 kg = six 1 kg bags and 2 kg = two 1 kg bags, 8 bags in to
 Received Sunday before 14:00, so Tuesday is an allowed delivery day.
 
 ## Case 2: ambiguous
-Sample ID:
+Sample ID: S5
 Expected order:
-Question to the customer:
-Why this is correct:
+{ "customer": "Studio Brew", "delivery_date": "",
+  "items": [ { "sku": "ETH-YIR-250", "quantity": 10 }, { "sku": "BRA-CER-1K", "quantity": 5 } ],
+  "needs_clarification": true, "questions": [ "We deliver Sunday to Thursday. Which day works for you?" ], "notes": "" }
+Question to the customer: "We deliver Sunday to Thursday. Which day works for you?"
+Why this is correct: The products, bag sizes and quantities are clear, but there are no deliveries on Friday.
+The app must ask for another day, not choose one, so the delivery date stays empty until the customer replies.
 
 ## Case 3: out of catalog
 Sample ID:
