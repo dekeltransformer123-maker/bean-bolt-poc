@@ -4,15 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bean &amp; Bolt — Order Intake</title>
-<meta name="claude:search" content="An order intake tool for a coffee roaster. It shows the coffee catalog as a table, a form for a customer name and an order message, and a list of sample customer messages that can be clicked to fill the form. Plain, warm brown and cream styling.">
+<meta name="claude:search" content="An order intake tool for a coffee roaster. It shows the coffee catalog as a table, a form for a customer name and an order message, and a list of sample customer messages that can be clicked to fill the form. Plain white and blue styling.">
 <style>
   :root {
-    --bg: #faf7f2;
+    --bg: #f4f8fd;
     --card: #ffffff;
-    --ink: #2b211a;
-    --muted: #7a6a5c;
-    --line: #e6ddd2;
-    --accent: #6b3f1f;
+    --ink: #14233a;
+    --muted: #52637a;
+    --line: #d3e0f0;
+    --accent: #1557b0;
     --accent-ink: #ffffff;
   }
   * { box-sizing: border-box; }
@@ -23,9 +23,9 @@
     color: var(--ink);
     line-height: 1.5;
   }
-  header { padding: 24px 24px 8px; max-width: 900px; margin: 0 auto; }
+  header { padding: 24px max(24px, calc((100% - 852px) / 2)); background: var(--accent); color: var(--accent-ink); }
   header h1 { margin: 0; font-size: 1.6rem; }
-  header p { margin: 4px 0 0; color: var(--muted); }
+  header p { margin: 4px 0 0; }
   main { max-width: 900px; margin: 0 auto; padding: 0 24px 48px; }
   section {
     background: var(--card);
@@ -47,7 +47,7 @@
     border: 1px solid var(--line);
     border-radius: 6px;
     font: inherit;
-    background: #fffdfa;
+    background: #ffffff;
   }
   textarea { min-height: 180px; resize: vertical; }
   input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -67,7 +67,7 @@
     margin-top: 14px;
     padding: 10px 12px;
     border-radius: 6px;
-    background: #f3ebe0;
+    background: #e6f0fc;
     border: 1px solid var(--line);
   }
   #result[hidden] { display: none; }
@@ -76,7 +76,7 @@
   ul.samples button {
     width: 100%;
     text-align: left;
-    background: #fffdfa;
+    background: #ffffff;
     border: 1px solid var(--line);
     border-radius: 8px;
     padding: 12px 14px;
@@ -89,7 +89,7 @@
   .msg { display: block; margin-top: 4px; }
   .error { color: #a12a1a; }
   @media (max-width: 600px) {
-    header { padding: 20px 14px 4px; }
+    header { padding: 20px 14px; }
     main { padding: 0 14px 32px; }
     section { padding: 14px; }
     table { font-size: 0.82rem; }
