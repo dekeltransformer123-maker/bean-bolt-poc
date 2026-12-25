@@ -4,15 +4,16 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Bean &amp; Bolt — Order Intake</title>
-<meta name="claude:search" content="An order intake tool for a coffee roaster. It shows the coffee catalog as a table, a form for a customer name and an order message, and a list of sample customer messages that can be clicked to fill the form. Plain white and blue styling.">
+<meta name="claude:search" content="An order intake tool for a coffee roaster. It shows the coffee catalog as a table, a form for a customer name and an order message, and a list of sample customer messages that can be clicked to fill the form. White cards on light brown, with a brown Submit button and a green top bar.">
 <style>
   :root {
-    --bg: #f4f8fd;
+    --bg: #f8f3ec;
     --card: #ffffff;
-    --ink: #14233a;
-    --muted: #52637a;
-    --line: #d3e0f0;
-    --accent: #1557b0;
+    --ink: #3b2418;
+    --muted: #6d4c3a;
+    --line: #a1887f;
+    --accent: #2e7d32;
+    --button: #6b4226;
     --accent-ink: #ffffff;
   }
   * { box-sizing: border-box; }
@@ -54,7 +55,7 @@
   button[type="submit"] {
     margin-top: 14px;
     padding: 10px 22px;
-    background: var(--accent);
+    background: var(--button);
     color: var(--accent-ink);
     border: 0;
     border-radius: 6px;
@@ -67,24 +68,26 @@
     margin-top: 14px;
     padding: 10px 12px;
     border-radius: 6px;
-    background: #e6f0fc;
+    background: #e8f5e9;
     border: 1px solid var(--line);
   }
   #result[hidden] { display: none; }
   .hint { color: var(--muted); font-size: 0.9rem; margin: 0 0 12px; }
-  ul.samples { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ul.samples { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+  ul.samples li + li { border-top: 1px solid var(--line); }
   ul.samples button {
+    display: block;
     width: 100%;
     text-align: left;
     background: #ffffff;
-    border: 1px solid var(--line);
-    border-radius: 8px;
+    border: 0;
     padding: 12px 14px;
     font: inherit;
     color: inherit;
     cursor: pointer;
   }
-  ul.samples button:hover, ul.samples button:focus-visible { border-color: var(--accent); }
+  ul.samples button:hover, ul.samples button:focus-visible { background: var(--bg); }
+  ul.samples button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .meta { color: var(--muted); font-size: 0.85rem; }
   .msg { display: block; margin-top: 4px; }
   .error { color: #a12a1a; }
